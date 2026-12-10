@@ -1,0 +1,125 @@
+{
+  "name": "Supplier",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Supplier or warehouse name"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "food",
+        "water",
+        "medical",
+        "shelter",
+        "logistics",
+        "fuel",
+        "equipment"
+      ],
+      "enumColors": [
+        "yellow",
+        "blue",
+        "red",
+        "purple",
+        "green",
+        "gray",
+        "pink"
+      ],
+      "description": "Primary supply category"
+    },
+    "contact_name": {
+      "type": "string",
+      "description": "Primary contact person"
+    },
+    "phone": {
+      "type": "string",
+      "description": "Contact phone number"
+    },
+    "email": {
+      "type": "string",
+      "description": "Contact email"
+    },
+    "city": {
+      "type": "string",
+      "description": "City"
+    },
+    "address": {
+      "type": "string",
+      "description": "Warehouse address"
+    },
+    "lat": {
+      "type": "number",
+      "description": "Warehouse latitude"
+    },
+    "lng": {
+      "type": "number",
+      "description": "Warehouse longitude"
+    },
+    "reliability_score": {
+      "type": "number",
+      "description": "Fulfilment reliability score 0-100"
+    },
+    "lead_time_hours": {
+      "type": "number",
+      "description": "Typical dispatch lead time in hours"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "standby",
+        "inactive"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "gray"
+      ],
+      "description": "Supplier availability"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Operational notes"
+    }
+  },
+  "required": [
+    "name",
+    "category",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "name": "BlockedRoad",
+  "type": "object",
+  "properties": {
+    "road_name": {
+      "type": "string",
+      "description": "Road or junction name"
+    },
+    "lat": {
+      "type": "number",
+      "description": "Latitude"
+    },
+    "lng": {
+      "type": "number",
+      "description": "Longitude"
+    },
+    "reason": {
+      "type": "string",
+      "description": "Why the road is impassable"
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "critical",
+        "high",
+        "moderate",
+        "low"
+      ],
+      "enumColors": [
+        "red",
+        "yellow",
+        "blue",
+        "green"
+      ],
+      "description": "Impact on movement"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "blocked",
+        "cleared"
+      ],
+      "enumColors": [
+        "red",
+        "green"
+      ],
+      "description": "Current passability"
+    },
+    "alternate_route": {
+      "type": "string",
+      "description": "Recommended detour"
+    },
+    "reported_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When reported"
+    }
+  },
+  "required": [
+    "road_name",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "name": "SupplyItem",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Item name"
+    },
+    "sku": {
+      "type": "string",
+      "description": "Stock keeping unit code"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "food",
+        "water",
+        "medical",
+        "shelter",
+        "fuel",
+        "equipment"
+      ],
+      "enumColors": [
+        "yellow",
+        "blue",
+        "red",
+        "purple",
+        "gray",
+        "pink"
+      ],
+      "description": "Supply category"
+    },
+    "unit": {
+      "type": "string",
+      "description": "Unit of measure, e.g. kits, litres, units"
+    },
+    "quantity_available": {
+      "type": "number",
+      "description": "Units currently available"
+    },
+    "quantity_reserved": {
+      "type": "number",
+      "description": "Units committed to open orders"
+    },
+    "reorder_level": {
+      "type": "number",
+      "description": "Threshold below which stock is low"
+    },
+    "unit_cost": {
+      "type": "number",
+      "description": "Cost per unit in INR"
+    },
+    "warehouse": {
+      "type": "string",
+      "description": "Holding warehouse"
+    },
+    "supplier_id": {
+      "type": "string",
+      "description": "Owning supplier record id"
+    },
+    "expiry_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Earliest expiry date"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Handling notes"
+    }
+  },
+  "required": [
+    "name",
+    "category",
+    "quantity_available"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

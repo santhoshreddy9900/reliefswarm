@@ -1,0 +1,133 @@
+{
+  "name": "AgentRun",
+  "type": "object",
+  "properties": {
+    "run_code": {
+      "type": "string",
+      "description": "Run reference, e.g. SWARM-2041"
+    },
+    "disaster_id": {
+      "type": "string",
+      "description": "Disaster the run was scoped to"
+    },
+    "disaster_name": {
+      "type": "string",
+      "description": "Disaster name for display"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "running",
+        "completed",
+        "failed"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "red"
+      ],
+      "description": "Run status"
+    },
+    "steps": {
+      "type": "array",
+      "description": "Per-agent execution records",
+      "items": {
+        "type": "object",
+        "properties": {
+          "agent": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "confidence": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "recommendation": {
+      "type": "string",
+      "description": "Synthesised command recommendation"
+    },
+    "recommended_priority": {
+      "type": "string",
+      "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low"
+      ],
+      "enumColors": [
+        "red",
+        "yellow",
+        "blue",
+        "green"
+      ],
+      "description": "Priority the swarm recommends"
+    },
+    "priority_score": {
+      "type": "number",
+      "description": "Composite urgency score 0-100"
+    },
+    "started_by": {
+      "type": "string",
+      "description": "Operator who launched the run"
+    }
+  },
+  "required": [
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

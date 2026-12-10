@@ -1,0 +1,173 @@
+{
+  "name": "ReliefOrder",
+  "type": "object",
+  "properties": {
+    "order_code": {
+      "type": "string",
+      "description": "Human readable order reference, e.g. RS-1042"
+    },
+    "disaster_id": {
+      "type": "string",
+      "description": "Linked disaster record id"
+    },
+    "disaster_name": {
+      "type": "string",
+      "description": "Linked disaster name"
+    },
+    "priority": {
+      "type": "string",
+      "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low"
+      ],
+      "enumColors": [
+        "red",
+        "yellow",
+        "blue",
+        "green"
+      ],
+      "description": "Dispatch priority"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "assigned",
+        "in_transit",
+        "delivered",
+        "delayed",
+        "cancelled"
+      ],
+      "enumColors": [
+        "yellow",
+        "blue",
+        "blue",
+        "green",
+        "red",
+        "gray"
+      ],
+      "description": "Order lifecycle stage"
+    },
+    "destination": {
+      "type": "string",
+      "description": "Delivery destination"
+    },
+    "district": {
+      "type": "string",
+      "description": "Destination district"
+    },
+    "lat": {
+      "type": "number",
+      "description": "Destination latitude"
+    },
+    "lng": {
+      "type": "number",
+      "description": "Destination longitude"
+    },
+    "items": {
+      "type": "array",
+      "description": "Requested line items",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "items_summary": {
+      "type": "string",
+      "description": "Short description of the load"
+    },
+    "total_units": {
+      "type": "number",
+      "description": "Total units requested"
+    },
+    "supplier_id": {
+      "type": "string",
+      "description": "Fulfilling supplier id"
+    },
+    "supplier_name": {
+      "type": "string",
+      "description": "Fulfilling supplier name"
+    },
+    "vehicle_id": {
+      "type": "string",
+      "description": "Assigned vehicle id"
+    },
+    "vehicle_registration": {
+      "type": "string",
+      "description": "Assigned vehicle registration"
+    },
+    "requested_by": {
+      "type": "string",
+      "description": "Requesting officer"
+    },
+    "assigned_agent": {
+      "type": "string",
+      "description": "AI agent that planned the dispatch"
+    },
+    "eta": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Estimated arrival"
+    },
+    "delivered_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Actual delivery time"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Coordination notes"
+    }
+  },
+  "required": [
+    "order_code",
+    "priority",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

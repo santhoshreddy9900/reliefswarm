@@ -1,0 +1,84 @@
+{
+  "name": "Alert",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Alert headline"
+    },
+    "message": {
+      "type": "string",
+      "description": "Alert detail"
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "critical",
+        "high",
+        "moderate",
+        "low"
+      ],
+      "enumColors": [
+        "red",
+        "yellow",
+        "blue",
+        "green"
+      ],
+      "description": "Alert severity"
+    },
+    "category": {
+      "type": "string",
+      "description": "Alert category, e.g. weather, supply, transport"
+    },
+    "disaster_id": {
+      "type": "string",
+      "description": "Related disaster id"
+    },
+    "source": {
+      "type": "string",
+      "description": "Originating agent or system"
+    },
+    "is_read": {
+      "type": "boolean",
+      "description": "Whether an operator has read it"
+    }
+  },
+  "required": [
+    "title",
+    "severity"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

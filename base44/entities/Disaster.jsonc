@@ -1,0 +1,147 @@
+{
+  "name": "Disaster",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Incident name, e.g. Bellandur Lake Flooding"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "flood",
+        "earthquake",
+        "cyclone",
+        "landslide",
+        "supply_disruption",
+        "humanitarian",
+        "other"
+      ],
+      "enumColors": [
+        "blue",
+        "amber",
+        "purple",
+        "yellow",
+        "gray",
+        "pink",
+        "gray"
+      ],
+      "description": "Category of emergency"
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "critical",
+        "high",
+        "moderate",
+        "low"
+      ],
+      "enumColors": [
+        "red",
+        "yellow",
+        "blue",
+        "green"
+      ],
+      "description": "Assessed severity level"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "escalating",
+        "monitoring",
+        "contained",
+        "resolved"
+      ],
+      "enumColors": [
+        "red",
+        "yellow",
+        "blue",
+        "green",
+        "gray"
+      ],
+      "description": "Current operational status"
+    },
+    "district": {
+      "type": "string",
+      "description": "Affected district or zone"
+    },
+    "lat": {
+      "type": "number",
+      "description": "Latitude of incident centre"
+    },
+    "lng": {
+      "type": "number",
+      "description": "Longitude of incident centre"
+    },
+    "area_radius_km": {
+      "type": "number",
+      "description": "Approximate affected area radius in km"
+    },
+    "affected_population": {
+      "type": "number",
+      "description": "Estimated people affected"
+    },
+    "evacuated": {
+      "type": "number",
+      "description": "People evacuated so far"
+    },
+    "shelters_open": {
+      "type": "number",
+      "description": "Relief shelters currently open"
+    },
+    "description": {
+      "type": "string",
+      "description": "Situation summary"
+    },
+    "source": {
+      "type": "string",
+      "description": "Reporting source, e.g. BBMP control room"
+    },
+    "reported_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the incident was reported"
+    }
+  },
+  "required": [
+    "name",
+    "type",
+    "severity",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
