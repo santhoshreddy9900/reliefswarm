@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import {
   Sparkles,
   Radar,
@@ -135,7 +134,6 @@ function StepCard({ agent, step }) {
 function CommandCentrePage() {
   const search = Route.useSearch();
   const { user } = useAuth();
-  const runAgentFn = useServerFn(runSwarmAgent);
 
   const { items: disasters } = useCollection("Disaster", {}, { sort: "-reported_at" });
   const { items: runs, refresh: refreshRuns } = useCollection("AgentRun", {}, { sort: "-created_date" });
@@ -176,7 +174,7 @@ function CommandCentrePage() {
         setActiveKey(agent.key);
         setSteps((prev) => prev.map((step) => (step.key === agent.key ? { ...step, status: "running" } : step)));
 
-        const result = await runAgentFn({
+        const result = await runSwarmAgent({
           data: { agent: agent.key, disasterId, previous },
         });
 

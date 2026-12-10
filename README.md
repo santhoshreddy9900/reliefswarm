@@ -1,6 +1,6 @@
-# Base44 App — TanStack Start
+# ReliefSwarm — TanStack Start
 
-A full-stack Base44 app: [TanStack Start](https://tanstack.com/start) (React 19, plain JavaScript) with file-based routes, server functions and server routes, server-rendered and hosted by Base44.
+A full-stack [TanStack Start](https://tanstack.com/start) app (React 19, plain JavaScript) using Base44 for authentication, data, and AI services. It can be hosted by Base44 or deployed to Vercel.
 
 ## What is in the starter
 
@@ -17,19 +17,43 @@ base44 link    # one-time per clone
 base44 dev     # local backend + app together
 ```
 
-## Build and publish
+## Build and publish on Base44
 
 ```bash
 npm run build         # -> dist/client (assets) + dist/server (the Worker)
 base44 deploy         # or publish from the Base44 builder
 ```
 
-There is no `index.html`: the HTML document is rendered on the server from `src/routes/__root.jsx`. The build runs through the [Cloudflare Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/), so dev and build both execute server code in `workerd`.
+The regular build uses the [Cloudflare Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/) and emits the Worker Base44 publishes. There is no `index.html`: the HTML document is rendered on the server from `src/routes/__root.jsx`.
+
+## Deploy on Vercel
+
+Connect this GitHub repository to Vercel and use the default install and build commands (`npm install` and `npm run build`). Vercel's build environment selects the Nitro Vercel preset automatically; local/Base44 builds keep using Cloudflare.
+
+Set these environment variables in the Vercel project for Production, Preview, and Development:
+
+| Variable | Value |
+| --- | --- |
+| `VITE_BASE44_APP_ID` | The app ID from the Base44 app editor URL |
+| `VITE_BASE44_BACKEND_URL` | `https://base44.app` |
+| `VITE_BASE44_APP_BASE_URL` | The published Base44 app URL, such as `https://your-app.base44.app` |
+
+These are public app configuration values, not secrets. The Vercel build fails early if any are missing. Add your Vercel production and preview domains to the Base44 app's allowed authentication/redirect origins and OAuth provider settings.
+
+The AI Command Centre's `runSwarmAgent` operation runs as a Base44 backend function because service-role data access and the Base44 AI gateway are only available there. Link this repository to the correct Base44 app, then deploy that function separately:
+
+```bash
+base44 login
+base44 link
+base44 functions deploy runSwarmAgent
+```
+
+Deploy the function before using the AI Command Centre on Vercel. Vercel deploys the frontend and SSR server; Base44 continues to provide auth, entities, and the privileged AI operation.
 
 ## How the pieces fit
 
 - **Pages** are files in `src/routes/`. A route's `loader` runs on the server for a document request and in the browser for a client navigation; `Route.useLoaderData()` gives the component the resolved data.
-- **Server functions** (in `src/lib/server-fns.js`, created with the first one) are RPCs created with `createServerFn`. `src/start.js` runs every one of them through `authMiddleware`, which sends the visitor's token along, so `context.getBase44()` returns a client acting as that visitor and entity access rules apply. `context.getBase44().asServiceRole` bypasses them, so use it only after authenticating the caller (`.middleware([requireUser])`) and checking they may access the records involved: server functions and server routes are public endpoints anyone can call with any input. See **Server Security** in `AGENTS.md`. Call it only in handlers that need Base44: it reads the platform headers, and a handler that never calls it works without them.
+- **Server functions** in the TanStack app run through `src/start.js` and receive the visitor's token. The swarm's privileged operation is a Base44 backend function under `base44/functions/`; it authenticates the visitor before using service-role data access and the AI gateway, so it remains available when the frontend is hosted on Vercel.
 - **Secrets** are read in server code with `import { secrets } from "base44:runtime"` → `secrets.get("NAME")`, inside a handler. Never `process.env`.
 - **Server routes** (`src/routes/api/*.js`) are raw HTTP endpoints for URLs something other than the app's own code requests (webhooks, downloads, feeds); the app's pages call server functions. Routes for callers without a Base44 login go under `src/routes/api/public-routes/`, the only prefix a Private app leaves open; one whose caller can prove itself (webhook, signed link) checks it with `verifyCaller` from `src/lib/auth-middleware.js`. `src/start.js` runs every request through `base44RequestMiddleware`, so their `server.handlers` receive the same `context.getBase44()` (`({ request, params, context }) => …`).
 - **Server-only code** lives in `*.server.js` files (TanStack refuses to bundle them for the browser).

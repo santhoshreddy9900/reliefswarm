@@ -1,11 +1,11 @@
 import { base44 } from "@/api/base44Client";
-import { getAppParams } from "@/lib/app-params";
+import { getAppParams, getBase44ApiUrl } from "@/lib/app-params";
 
 const appId = () => getAppParams().appId;
 
 function authPath(suffix) {
   if (!/^[a-f0-9]{24}$/i.test(appId())) throw new Error("Invalid app ID");
-  return `/api/apps/${appId()}/auth/${suffix}`;
+  return getBase44ApiUrl(`/api/apps/${appId()}/auth/${suffix}`);
 }
 
 async function post(suffix, body, token) {
@@ -32,18 +32,18 @@ export async function continueMfa(result, returnTo) {
   const challenge = encode(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
   const { code } = await post("mfa/handoff", { code_challenge: challenge }, result.mfa_session_token);
   sessionStorage.setItem(`app-mfa-pkce:${appId()}`, verifier);
-  const url = new URL("/auth/mfa", window.location.origin);
+  const url = new URL("/mfa", window.location.origin);
   url.search = new URLSearchParams({ app_id: appId(), mfa_code: code, from_url: returnTo });
   window.location.assign(url.href);
 }
 
 // provider: "google" | "microsoft" | "facebook" | "apple"
 export async function loginWithSocial(provider, returnTo) {
-  const response = await fetch(`/api/apps/public/login-info/by-id/${appId()}`);
+  const response = await fetch(getBase44ApiUrl(`/api/apps/public/login-info/by-id/${appId()}`));
   if (!response.ok) throw new Error("Unable to load sign-in options");
   const info = await response.json();
   if (info.auth_config?.mfa_policy !== "required") return base44.auth.loginWithProvider(provider, returnTo);
-  const url = new URL("/auth/mfa", window.location.origin);
+  const url = new URL("/mfa", window.location.origin);
   url.search = new URLSearchParams({ app_id: appId(), oauth_start: provider, from_url: returnTo });
   window.location.assign(url.href);
 }

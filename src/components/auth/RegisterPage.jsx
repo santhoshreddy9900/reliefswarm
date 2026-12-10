@@ -9,14 +9,14 @@ import { AuthError, AuthLink, GoogleButton, OrDivider, SubmitButton } from "@/co
 import { Input } from "@/components/ui/input";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { Label } from "@/components/ui/label";
-import { getAppParams } from "@/lib/app-params";
+import { getAppParams, getBase44ApiUrl } from "@/lib/app-params";
 import { safeReturnTo } from "@/lib/authReturnTo";
 
 // On a private app a new address becomes an access request: the proven code confirms it for the owner.
 async function submitAccessRequest(confirmationToken) {
   const { appId } = getAppParams();
   if (!/^[a-f0-9]{24}$/i.test(appId)) throw new Error("Invalid app ID");
-  const response = await fetch(`/api/apps/${appId}/access-requests`, {
+  const response = await fetch(getBase44ApiUrl(`/api/apps/${appId}/access-requests`), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ confirmation_token: confirmationToken }),

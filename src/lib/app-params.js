@@ -17,5 +17,11 @@ export function getAppParams() {
     token: isBrowser ? getAccessToken() : null,
     functionsVersion: (isBrowser && new URLSearchParams(window.location.search).get("functions_version")?.trim()) || import.meta.env.VITE_BASE44_FUNCTIONS_VERSION,
     appBaseUrl: import.meta.env.VITE_BASE44_APP_BASE_URL,
+    backendUrl: import.meta.env.VITE_BASE44_BACKEND_URL,
   };
+}
+
+export function getBase44ApiUrl(path) {
+  const { backendUrl } = getAppParams();
+  return backendUrl ? new URL(path, backendUrl).toString() : path;
 }

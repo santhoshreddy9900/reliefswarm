@@ -1,6 +1,7 @@
 import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext, useMemo } from "react";
 import { base44 } from "@/api/base44Client";
+import { getAppParams } from "@/lib/app-params";
 import { currentUrl } from "@/lib/authReturnTo";
 
 /**
@@ -55,7 +56,13 @@ export function AuthProvider({ children }) {
       // Full-page sign-in: /login with the current page as the way back. A hard
       // navigation on purpose — on an app served behind the platform login the
       // platform answers /login itself; an app with its own auth pages serves its /login route.
-      navigateToLogin: () => base44.auth.redirectToLogin(currentUrl()),
+      navigateToLogin: () => {
+        if (getAppParams().backendUrl) {
+          window.location.assign(`/login?returnTo=${encodeURIComponent(currentUrl())}`);
+          return;
+        }
+        base44.auth.redirectToLogin(currentUrl());
+      },
     }),
     [data, error, isPending, queryClient],
   );

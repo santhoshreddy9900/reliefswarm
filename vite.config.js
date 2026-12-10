@@ -1,9 +1,19 @@
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import base44 from "@base44/vite-plugin";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
+import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
+
+const isVercel = process.env.VERCEL === "1";
+const vercelEnv = ["VITE_BASE44_APP_ID", "VITE_BASE44_BACKEND_URL", "VITE_BASE44_APP_BASE_URL"];
+const missingVercelEnv = isVercel ? vercelEnv.filter((name) => !process.env[name]) : [];
+
+if (missingVercelEnv.length) {
+  throw new Error(`Vercel deployment requires these environment variables: ${missingVercelEnv.join(", ")}`);
+}
 
 // Every runtime dependency is bundled at startup, for the browser and the SSR worker: one first imported
 // mid-session makes Vite re-bundle, and a page rendered meanwhile on the server loads a second React.
@@ -24,6 +34,17 @@ const BROWSER_PREBUNDLE = [
 ];
 
 export default defineConfig({
+  resolve: isVercel
+    ? {
+        alias: [
+          {
+            // The Base44-managed error reporter imports this Cloudflare runtime module.
+            find: "cloudflare:workers",
+            replacement: fileURLToPath(new URL("./src/lib/cloudflare-workers.vercel.js", import.meta.url)),
+          },
+        ],
+      }
+    : undefined,
   optimizeDeps: { include: [...PREBUNDLE, ...BROWSER_PREBUNDLE] },
   environments: {
     ssr: {
@@ -41,8 +62,9 @@ export default defineConfig({
       visualEditAgent: true,
     }),
     // No inspector: a restarted dev server would race the old one for port 9229 and crash.
-    cloudflare({ viteEnvironment: { name: "ssr" }, inspectorPort: false }),
+    ...(isVercel ? [] : [cloudflare({ viteEnvironment: { name: "ssr" }, inspectorPort: false })]),
     tanstackStart({ srcDirectory: "src" }),
+    ...(isVercel ? [nitro({ preset: "vercel" })] : []),
     react(),
   ],
 });
